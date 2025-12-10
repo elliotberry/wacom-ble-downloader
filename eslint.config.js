@@ -12,23 +12,14 @@ export default [
       ecmaVersion: 2024,
       sourceType: "module"
     },
-    globals: {
-      process: false,
-      require: false,
-      console: false,
-      request: false,
-      URL: false
-    },
     plugins: {
       perfectionist,
       "simple-import-sort": is
     },
-
     rules: {
       "no-console": "off",
       "no-unused-vars": "warn",
       "perfectionist/sort-array-includes": "warn",
-
       "perfectionist/sort-classes": "warn",
       "perfectionist/sort-enums": "warn",
       "perfectionist/sort-exports": "warn",
