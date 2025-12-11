@@ -15,7 +15,6 @@ async function collectProfilePreferences(defaults = {}) {
   const defaultDir = defaults.downloadDir ? path.resolve(defaults.downloadDir) : path.resolve(path.join(os.homedir(), 'wacom-notes'));
   const defaultOrientation = defaults.orientation === 'portrait' ? 'portrait' : 'landscape';
 
-  logger.blank();
   logger.headline('Device preferences');
   logger.info('Answer a few quick questions so we know where to save notes and how your tablet is oriented.');
   logger.blank();
@@ -48,7 +47,6 @@ async function collectProfilePreferences(defaults = {}) {
     },
   ]);
 
-  logger.blank();
   logger.info(`Notes will be downloaded to: ${answers.downloadDir}`);
   logger.info(`Tablet orientation set to: ${answers.orientation}`);
   logger.blank();
@@ -130,14 +128,13 @@ cli.command(
       //   logger.info('Portrait orientation selected: rotating SVG output 90° clockwise.');
       //  }
 
-      logger.info('Connecting and authenticating...');
+      logger.info('Connecting...');
 
       // Download all notes (they are saved immediately during download)
       const notes = await wacom.downloadAllNotes(outputDir, {orientation});
 
 
       await wacom.disconnect();
-      logger.success('Done!');
       process.exit(0);
     } catch (error) {
       logger.error(`Error: ${error.message}`);
