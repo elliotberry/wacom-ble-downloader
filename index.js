@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 
-import yargs from 'yargs/yargs';
-import {hideBin} from 'yargs/helpers';
-import fs from 'node:fs';
-import path from 'node:path';
-import os from 'node:os';
 import inquirer from 'inquirer';
-import WacomBLE from './lib/wacom-ble.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {hideBin} from 'yargs/helpers';
+import yargs from 'yargs/yargs';
+
 import config from './lib/config.js';
 import logger, {setVerbose} from './lib/logger.js';
+import WacomBLE from './lib/wacom-ble.js';
 
 async function collectProfilePreferences(defaults = {}) {
   const defaultDir = defaults.downloadDir ? path.resolve(defaults.downloadDir) : path.resolve(path.join(os.homedir(), 'wacom-notes'));
@@ -32,18 +33,18 @@ async function collectProfilePreferences(defaults = {}) {
 
   const answers = await inquirer.prompt([
     {
-      type: 'input',
-      name: 'downloadDir',
-      message: 'Where should notes be saved?',
       default: defaultDir,
       filter: input => path.resolve((input || '').trim() || defaultDir),
+      message: 'Where should notes be saved?',
+      name: 'downloadDir',
+      type: 'input',
     },
     {
-      type: 'list',
-      name: 'orientation',
-      message: 'Tablet orientation',
       choices: orientationChoices,
       default: defaultOrientation,
+      message: 'Tablet orientation',
+      name: 'orientation',
+      type: 'list',
     },
   ]);
 
@@ -67,22 +68,22 @@ cli.command(
     y
       .option('output', {
         alias: 'o',
-        type: 'string',
         describe: 'Output directory for SVG files',
+        type: 'string',
       })
       .option('timeout', {
         alias: 't',
-        type: 'number',
-        default: 30000,
+        default: 30_000,
         describe: 'Scan timeout in milliseconds',
+        type: 'number',
       })
       .option('verbose', {
         alias: 'v',
-        type: 'boolean',
         default: false,
         describe: 'Enable verbose logging',
+        type: 'boolean',
       }),
-  async ({output, verbose, timeout}) => {
+  async ({output, timeout, verbose}) => {
     try {
       if (verbose) {
         setVerbose(true);
@@ -115,13 +116,8 @@ cli.command(
       const savedConfig = config.getDevice(device.address);
       let outputDir = output ? path.resolve(output) : null;
 
-      if (!outputDir) {
-        if (savedConfig?.downloadDir) {
-          outputDir = path.resolve(savedConfig.downloadDir);
-        } else {
-          outputDir = path.resolve(path.join(os.homedir(), 'wacom-notes'));
-        }
-      } else {
+      if (outputDir) {} else {
+        outputDir = savedConfig?.downloadDir ? path.resolve(savedConfig.downloadDir) : path.resolve(path.join(os.homedir(), 'wacom-notes'));
       }
 
       if (!fs.existsSync(outputDir)) {
@@ -160,17 +156,17 @@ cli.command(
     y
       .option('timeout', {
         alias: 't',
-        type: 'number',
-        default: 30000,
+        default: 30_000,
         describe: 'Scan timeout in milliseconds',
+        type: 'number',
       })
       .option('verbose', {
         alias: 'v',
-        type: 'boolean',
         default: false,
         describe: 'Enable verbose logging',
+        type: 'boolean',
       }),
-  async ({verbose, timeout}) => {
+  async ({timeout, verbose}) => {
     try {
       logger.headline('=== Wacom Device Registration ===');
       logger.blank();
@@ -254,7 +250,7 @@ cli.command(
 
     logger.headline('Registered devices:');
     logger.blank();
-    addresses.forEach(address => {
+    for (const address of addresses) {
       const device = devices[address];
       logger.detail(`Address: ${device.address}`);
       logger.detail(`UUID: ${device.uuid}`);
@@ -263,7 +259,7 @@ cli.command(
       logger.detail(`Notes directory: ${device.downloadDir || '(not set)'}`);
       logger.detail(`Orientation: ${device.orientation}`);
       logger.blank();
-    });
+    }
   },
 );
 
@@ -272,8 +268,8 @@ cli.command(
   'Deregister a Wacom device by its Bluetooth address',
   y =>
     y.positional('address', {
-      type: 'string',
       describe: 'Bluetooth address to deregister',
+      type: 'string',
     }),
   ({address}) => {
     try {
@@ -309,14 +305,14 @@ cli.command(
 
       logger.success(`Successfully deregistered ${count} device(s):`);
       logger.blank();
-      addresses.forEach(address => {
+      for (const address of addresses) {
         const device = devices[address];
         logger.detail(`Address: ${device.address}`);
         logger.detail(`UUID: ${device.uuid}`);
         logger.detail(`Protocol: ${device.protocol}`);
         logger.detail(`Was registered: ${device.registeredAt}`);
         logger.blank();
-      });
+      }
       process.exit(0);
     } catch (error) {
       logger.error(`Error: ${error.message}`);
